@@ -132,7 +132,7 @@ func (c ARGB) ToLCHab() LCHab {
 
 // ToOkLab converts the ARGB to OkLab color model.
 func (c ARGB) ToOkLab() OkLab {
-	return c.ToXYZ().ToOkLab()
+	return OkLabFromARGB(c)
 }
 
 // ToOkLch converts the ARGB to OkLch color model.

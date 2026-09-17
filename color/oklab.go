@@ -45,6 +45,46 @@ var OkLabMatrix2Inv = num.NewMatrix3(
 	1.0000000547, -0.0894841821, -1.2914855379,
 )
 
+// OkLabMatrix3 transforms Linear sRGB coordinates directly to LMS cone responses.
+//
+// This is the combined transformation matrix (M1 * RGB_to_XYZ) optimized for
+// direct Linear sRGB to LMS conversion:
+//
+//	[L, M, S]^T = M3 * [R, G, B]^T
+var OkLabMatrix3 = num.NewMatrix3(
+	0.4122214708, 0.5363325363, 0.0514459929,
+	0.2119034982, 0.6806995451, 0.1073969566,
+	0.0883024619, 0.2817188376, 0.6299787005,
+)
+
+// OkLabMatrix4 defines the transformation from nonlinearly transformed LMS
+// (after cube-root compression) to OkLab coordinates (L, a, b).
+//
+// This corresponds to matrix M2 in the direct Linear sRGB pipeline:
+//
+//	[L, a, b]^T = M4 * [L', M', S']^T
+var OkLabMatrix4 = num.NewMatrix3(
+	0.2104542553, 0.7936177850, -0.0040720468,
+	1.9779984951, -2.4285922050, 0.4505937099,
+	0.0259040371, 0.7827717662, -0.8086757660,
+)
+
+// OkLabMatrix3Inv is the inverse of M3, used to convert from Linear LMS
+// values back to Linear sRGB coordinates (R, G, B).
+var OkLabMatrix3Inv = num.NewMatrix3(
+	4.0767416621, -3.3077115913, 0.2309699292,
+	-1.2684380046, 2.6097574011, -0.3413193965,
+	-0.0041960863, -0.7034186147, 1.7076147010,
+)
+
+// OkLabMatrix4Inv is the inverse of M4, used to convert from OkLab (L, a, b)
+// back to cube-rooted LMS values in the Linear sRGB pipeline.
+var OkLabMatrix4Inv = num.NewMatrix3(
+	1.0, 0.3963377774, 0.2158037573,
+	1.0, -0.1055613458, -0.0638541728,
+	1.0, -0.0894841775, -1.2914855480,
+)
+
 // OkLab color space is a uniform color space for device-independent color
 // designed to improve perceptual uniformity, hue and lightness prediction,
 // color blending, and usability while ensuring numerical stability and ease of
@@ -89,6 +129,24 @@ func OkLabFromXYZ(c XYZ) OkLab {
 	return NewOkLab(lab.Values())
 }
 
+// OkLabFromARGB create an OkLab model from ARGB color space.
+func OkLabFromARGB(c ARGB) OkLab {
+	r, g, b := c.Red(), c.Green(), c.Blue()
+	linrgb := num.NewVector3(
+		LinearizedNormal(r),
+		LinearizedNormal(g),
+		LinearizedNormal(b),
+	)
+
+	lsm := OkLabMatrix3.Mul(linrgb).Map(math.Cbrt)
+	lab := OkLabMatrix4.Mul(lsm)
+
+	// Scalar transformation
+	lab = lab.Scaled(100)
+
+	return NewOkLab(lab.Values())
+}
+
 func cube(f float64) float64 { return f * f * f }
 
 // ToXYZ convert OkLab model to XYZ color model.
@@ -115,7 +173,19 @@ func (ok OkLab) ToOkLch() OkLch {
 
 // ToARGB convert OkLab to ARGB color model.
 func (ok OkLab) ToARGB() ARGB {
-	return ok.ToXYZ().ToARGB()
+	lab := num.NewVector(ok)
+
+	lms := OkLabMatrix4Inv.Mul(lab.Scaled(0.01)).Map(cube)
+	linrgb := OkLabMatrix3Inv.Mul(lms)
+
+	r, g, b := linrgb.Values()
+
+	return NewARGB(
+		0xFF,
+		DelinearizedNormal(r),
+		DelinearizedNormal(g),
+		DelinearizedNormal(b),
+	)
 }
 
 // Hash returns the hash of the OkLab color
