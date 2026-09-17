@@ -125,7 +125,10 @@ func (ok OkLab) Hash() Hash {
 
 // DistanceSquared returns square of distance between two color.
 func (ok OkLab) DistanceSquared(b OkLab) float64 {
-	return ok.L*b.L + ok.A*b.A + ok.B*b.B
+	dl := ok.L - b.L
+	da := ok.A - b.A
+	db := ok.B - b.B
+	return dl*dl + da*da + db*db
 }
 
 // Distance returns distance between two color.
