@@ -234,19 +234,19 @@ func FromImage(img image.Image) Source {
 
 // FromColor returns a Source from a single color.Color interface
 func FromColor(c gocolor.Color) Source {
-	argb := color.ARGBFromInterface(c)
 	return func() ([]color.ARGB, error) {
+		argb := color.ARGBFromInterface(c)
 		return []color.ARGB{argb}, nil
 	}
 }
 
 // FromColors returns a Source from a slice of color.Color interfaces
 func FromColors(s []gocolor.Color) Source {
-	colors := make([]color.ARGB, len(s))
-	for i, ci := range s {
-		colors[i] = color.ARGBFromInterface(ci)
-	}
 	return func() ([]color.ARGB, error) {
+		colors := make([]color.ARGB, len(s))
+		for i, ci := range s {
+			colors[i] = color.ARGBFromInterface(ci)
+		}
 		return colors, nil
 	}
 }
@@ -256,12 +256,12 @@ func FromColors(s []gocolor.Color) Source {
 // WARNING: DO NOT pass image encoded file buffer. byte slice should be a
 // sequence of r, g, b bytes (3 bytes per color).
 func FromBytes(b []byte) Source {
-	size := len(b)
-	colors := make([]color.ARGB, 0, size/3)
-	for i := 0; i < size-2; i += 3 {
-		colors = append(colors, color.ARGBFromRGB(b[i], b[i+1], b[i+2]))
-	}
 	return func() ([]color.ARGB, error) {
+		size := len(b)
+		colors := make([]color.ARGB, 0, size/3)
+		for i := 0; i < size-2; i += 3 {
+			colors = append(colors, color.ARGBFromRGB(b[i], b[i+1], b[i+2]))
+		}
 		return colors, nil
 	}
 }
@@ -296,8 +296,8 @@ func FromReader(r io.Reader) Source {
 // FromHex returns a Source from a hex color string (e.g., "#FF5733" or
 // "FF5733")
 func FromHex(hex string) Source {
-	argb, err := color.ARGBFromHex(hex)
 	return func() ([]color.ARGB, error) {
+		argb, err := color.ARGBFromHex(hex)
 		return []color.ARGB{argb}, err
 	}
 }
