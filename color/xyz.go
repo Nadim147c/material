@@ -148,7 +148,7 @@ func Linearized(component uint8) float64 {
 	return math.Pow((normalized+0.055)/1.055, 2.4) * 100
 }
 
-// LinearizedNormal() takes component (uint8) that represents R/G/B channel.
+// LinearizedNormal takes component (uint8) that represents R/G/B channel.
 // Returns 0.0 <= output <= 1.0, color channel converted to linear RGB space
 func LinearizedNormal(component uint8) float64 {
 	normalized := float64(num.Clamp(0, 0xFF, component)) / 0xFF
