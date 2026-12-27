@@ -191,17 +191,17 @@ func createCustomColor(
 
 	if dark {
 		return CustomColor{
-			Color:            tonedHctToARGB(hct, 40),
-			OnColor:          tonedHctToARGB(hct, 100),
-			ColorContainer:   tonedHctToARGB(hct, 90),
-			OnColorContainer: tonedHctToARGB(hct, 10),
+			Color:            tonedHctToARGB(hct, 80),
+			OnColor:          tonedHctToARGB(hct, 20),
+			ColorContainer:   tonedHctToARGB(hct, 30),
+			OnColorContainer: tonedHctToARGB(hct, 90),
 		}
 	}
 	return CustomColor{
-		Color:            tonedHctToARGB(hct, 80),
-		OnColor:          tonedHctToARGB(hct, 20),
-		ColorContainer:   tonedHctToARGB(hct, 30),
-		OnColorContainer: tonedHctToARGB(hct, 90),
+		Color:            tonedHctToARGB(hct, 40),
+		OnColor:          tonedHctToARGB(hct, 100),
+		ColorContainer:   tonedHctToARGB(hct, 90),
+		OnColorContainer: tonedHctToARGB(hct, 10),
 	}
 }
 
