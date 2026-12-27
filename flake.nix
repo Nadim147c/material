@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
   };
 
   outputs =
@@ -21,7 +21,7 @@
           buildInputs = with pkgs; [
             go # we need go of course
 
-            (pkgs.callPackage ./go-enum.nix { })
+            go-enum # enum generator
             gofumpt # formater
             golines # line formater
             gopls # the language server
